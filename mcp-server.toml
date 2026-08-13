@@ -1,10 +1,10 @@
-server_id = "flowchart_mcp"
+server_id = "mcp_flowchart"
 display_name = "Flowchart"
 version = "0.1.0"
 domain = "diagrams"
-sdk_version = "0.1.0"
-risk_level = "low"
-writes_allowed = "yes"
+sdk_version = "0.2.0"
+risk_level = "medium"
+writes_allowed = "gated"
 transports = ["stdio"]
 credentials = []
 governance_gates = []
@@ -12,8 +12,8 @@ environments = ["development", "staging", "production"]
 
 [[tools]]
 name = "create_flowchart"
-description = "Create a new flowchart (direction TB/BT/LR/RL, optional template). Returns a handle."
-risk_class = "read_only"
+description = "Create a new flowchart document. direction: TB (default), BT, LR, RL. \\         Optionally pass a template id (see list_templates) to pre-populate it. Returns a handle."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
@@ -27,265 +27,265 @@ credential_bindings = []
 [[tools]]
 name = "close_flowchart"
 description = "Close a flowchart and free its memory."
-risk_class = "read_only"
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "describe_flowchart"
-description = "Describe a flowchart: direction, title, and full node/edge/subgraph listing with edge indexes."
+description = "Describe the current page: direction, title, page list, and full \\         node/edge/subgraph listing (edges include their index for remove_edge/style_edge)."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_node"
-description = "Add a node with a shape (13 presets) and optional fill/stroke/text_color/stroke_width."
-risk_class = "read_only"
+description = "Add a node to the current page. shape: rectangle (default), round_rect, \\         stadium, subroutine, cylinder, circle, double_circle, diamond, hexagon, parallelogram, \\         parallelogram_alt, trapezoid, trapezoid_alt, note, card, document, uml_class. Optional \\         image (path/URI), stencil, html (rich-text label), compartments (uml_class sections), and \\         rich style (fill/stroke/text_color/stroke_width/font_family/font_size/bold/italic/align/\\         opacity/rounded/shadow/dashed)."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "update_node"
-description = "Update a node's label and/or shape."
-risk_class = "read_only"
+description = "Update a node's label, shape, and/or html (rich-text) flag."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "style_node"
-description = "Set a node's visual style (fill/stroke/text_color/stroke_width, font, bold/italic, align, opacity, rounded, shadow, dashed)."
+description = "Set a node's visual style. Any of: fill, stroke, text_color (hex), \\         stroke_width, font_family, font_size, bold, italic, align (left/center/right), opacity \\         (0–100), rounded, shadow, dashed. Only provided fields change."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "set_node_image"
-description = "Set or clear a node's image (path or URI), rendering it as an image shape."
+description = "Set or clear a node's image (path or URI). Omit `image` to clear it."
+risk_class = "internal_write"
+requires_approval = false
+credential_bindings = []
+
+[[tools]]
+name = "list_stencils"
+description = "List built-in draw.io stencils (AWS/Azure/GCP/network/Kubernetes/UML/BPMN/\\         mockup) for set_node_stencil. Filter by `category` and/or free-text `query`. Any raw \\         `mxgraph.<lib>.<name>` token also works even if not listed."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "set_node_stencil"
-description = "Set or clear a node's draw.io stencil (catalog key like 'aws.ec2' or raw mxgraph.* token). Renders in the drawio export."
-risk_class = "read_only"
-requires_approval = false
-credential_bindings = []
-
-[[tools]]
-name = "list_stencils"
-description = "List built-in draw.io stencils (AWS/Azure/GCP/network/Kubernetes/UML/BPMN/mockup), filterable by category and query."
-risk_class = "read_only"
+description = "Set or clear a node's draw.io stencil (a key from list_stencils, e.g. \\         'aws.ec2', or a raw 'mxgraph.<lib>.<name>' token). Renders faithfully in the drawio export; \\         other formats show a labeled placeholder. Omit `stencil` to clear it."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "remove_node"
 description = "Remove a node and every edge touching it."
-risk_class = "read_only"
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "move_node"
-description = "Manually place/size a node (x+y and/or w+h in canvas pixels), overriding auto-layout; clear returns it to auto."
-risk_class = "read_only"
+description = "Manually place/size a node, overriding auto-layout. Provide `x`+`y` for the \\         top-left and/or `w`+`h` for the size (canvas pixels); `clear: true` returns it to \\         auto-layout. Other nodes still auto-lay-out around it; the canvas grows to fit."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_edge"
-description = "Add a directed edge between two nodes (line solid/dotted/thick, label, arrowheads, routing, color, fixed ports, waypoints). Returns the edge index."
-risk_class = "read_only"
+description = "Add a directed edge between two existing nodes. line: solid (default), \\         dotted, thick. arrow: arrowhead at target (default true). Optional end_arrow/start_arrow \\         (none/open/block/classic/diamond/oval/cross/er_one/er_many/...), routing \\         (orthogonal/straight/curved/entity_relation), and color hex. Returns the edge index."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "style_edge"
-description = "Style an existing edge: start/end arrowheads, routing, and color."
+description = "Style an existing edge: start_arrow/end_arrow, routing, and color. \\         Only provided fields change."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "update_edge"
-description = "Update an existing edge's label and/or line style (solid/dotted/thick)."
-risk_class = "read_only"
+description = "Update an existing edge's label and/or line style (solid/dotted/thick). Only provided fields change."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "route_edge"
-description = "Manually route an edge: waypoints and/or fixed exit/entry ports; clear resets to automatic routing."
+description = "Manually route an edge: `waypoints` ([[x,y],...] canvas pixels) it passes \\         through, and/or fixed `exit`/`entry` ports ([x,y] in 0..1 on the source/target). \\         `clear: true` resets to automatic routing."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "remove_edge"
-description = "Remove the edge at the given index."
-risk_class = "read_only"
+description = "Remove the edge at the given index (see describe_flowchart)."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "set_direction"
 description = "Set the current page's flow direction: TB, BT, LR, or RL."
-risk_class = "read_only"
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "set_layout"
-description = "Set the current page's auto-layout: layered (default), tree, or mind_map."
-risk_class = "read_only"
+description = "Set the current page's auto-layout: 'layered' (default; flowcharts/swimlanes), \\         'tree' (hierarchy/org chart), or 'mind_map' (central root radiating both ways)."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "set_step_numbering"
-description = "Enable or disable sequential step-number badges on the current page (numbered process map). Start/End terminators are not numbered."
-risk_class = "read_only"
+description = "Enable or disable step-number badges on the current page. When enabled, the \\         drawio export stamps a small sequential number on each step (process/decision/document) in \\         flow order — like a numbered process map. Start/End terminators are not numbered."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "apply_theme"
-description = "Apply a named color palette (blue/green/gray/purple/orange/dark) to every node and edge."
+description = "Apply a named color palette to every node and edge on the current page: \\         blue, green, gray, purple, orange, or dark."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_layer"
-description = "Add a named drawio layer (with visibility) to the current page."
-risk_class = "read_only"
+description = "Add a named layer to the current page (drawio layers). Nodes can be assigned \\         to it with set_node_layer or the `layer` field on add_node. visible defaults to true."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "set_node_layer"
-description = "Assign a node to a layer (or clear to the default layer)."
-risk_class = "read_only"
+description = "Assign a node to a layer (must exist). Omit `layer` to move it back to the default layer."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "label_edge"
-description = "Position/style an edge's label: pos along the edge, perpendicular offset, background and border colors."
+description = "Position/style an edge's label: pos along the edge (-1..1, 0=middle), \\         offset (perpendicular px), bg (label background hex or 'none'), border (label border hex). \\         Only provided fields change."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_subgraph"
-description = "Group nodes into a container (group/container/swimlane/pool), optionally nested via parent."
-risk_class = "read_only"
+description = "Group nodes into a container on the current page. kind: group (default, \\         dashed), container (titled box), swimlane, or pool. For lanes, pass parent=<pool id>; \\         pools accept orientation horizontal (default) or vertical. members may be empty for a pool."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_page"
-description = "Add a new page to the document and select it."
-risk_class = "read_only"
+description = "Add a new page to the document and select it. Returns the page index."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "select_page"
-description = "Select the active page by 0-based index."
+description = "Select the active page by 0-based index. Subsequent edits target it."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "export_flowchart"
-description = "Export to drawio (mxGraph XML, all pages), mermaid, dot (Graphviz), svg, pdf (vector, requires output_path), or json — inline or to a file path."
-risk_class = "local_write"
+description = "Export the document. format: 'drawio' (diagrams.net mxGraph XML, all pages), \\         'mermaid', 'dot' (Graphviz), 'svg', 'pdf' (vector, current page, requires output_path), or \\         'json'. Mermaid/dot/svg/pdf render the current page. With output_path the content is written \\         to disk; otherwise returned inline under data.content."
+risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "import_mermaid"
-description = "Import a Mermaid flowchart (inline source or file path) into a new document. Returns a handle."
+description = "Import a Mermaid flowchart (provide `source` text or `file_path`) into a new \\         document. Returns a handle. Supports nodes, all shapes, edges (solid/dotted/thick, labels) \\         and subgraphs."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "import_json"
-description = "Import a full document from JSON (the export_flowchart format=json shape), inline or from a file. Returns a handle."
+description = "Import a full document from JSON (the exact shape produced by \\         export_flowchart format=json). Provide `json` inline or a `file_path`. Returns a handle. \\         Round-trips multi-page documents, styles, containers, images, and stencils."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "build_document"
-description = "Build a complete multi-page document in one call from a pages spec (nodes, edges, swimlanes). Replaces hundreds of incremental calls. Returns a handle."
+description = "Build a complete multi-page document in one call. Each page declares nodes \\         (id/label/shape/lane), edges (from/to/label/arrows/routing/color), and optional swimlane \\         `lanes` (stacked bands; every node must name a lane when lanes are present). Geometry is \\         auto-laid-out. Returns a handle. This replaces hundreds of incremental calls for large \\         diagrams."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "export_pages"
-description = "Export each page of the document to its own file in an output directory, with a configurable name pattern. Returns the written file list."
-risk_class = "local_write"
+description = "Export each page of the document to its own file in `output_dir` (created \\         if missing). format: drawio, mermaid, dot, svg, or json. name_pattern tokens: {index} \\         (1-based, 2-digit), {name} (page name), {ext}. Default '{index}-{name}.{ext}'. Returns the \\         list of written files."
+risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "validate_flowchart"
-description = "Validate the document against flowchart correctness properties (labeled decision branches, reachability, no node overlaps, decision sizing) and return a violation report. Read-only."
+description = "Validate the document against flowchart correctness properties and return \\         a report. Checks: decision branches labeled (G1), non-decision steps have <=1 exit (G2), \\         all nodes reachable from a start and able to reach an end (G3), no node overlaps (L1), \\         decisions sized for their text (L2). Returns { valid, violation_count, violations[] } \\         across all pages; does not modify the document."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "create_sequence"
-description = "Create a new UML sequence diagram (optional title). Returns a sequence handle."
-risk_class = "read_only"
+description = "Create a new UML sequence diagram. Optional title. Returns a sequence handle (distinct from flowchart handles)."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "close_sequence"
 description = "Close a sequence diagram and free its memory."
-risk_class = "read_only"
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_participant"
-description = "Add a participant (lifeline) to a sequence; actor=true for a stick figure."
-risk_class = "read_only"
+description = "Add a participant (lifeline) to a sequence. Set actor=true for a stick figure. Default label is the id."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "add_message"
-description = "Add a message between participants (sync/async/return/create/destroy); missing endpoints are auto-created. Returns the message index."
-risk_class = "read_only"
+description = "Add a message between participants (missing endpoints are auto-created). \\         kind: sync (default), async, return, create, or destroy. Returns the message index."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "remove_message"
-description = "Remove the message at the given index from a sequence."
-risk_class = "read_only"
+description = "Remove the message at the given index (see describe_sequence)."
+risk_class = "internal_write"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "describe_sequence"
-description = "Describe a sequence: title, participants, and ordered messages with indexes."
+description = "Describe a sequence: title, participants, and ordered messages (with indexes)."
 risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
 
 [[tools]]
 name = "export_sequence"
-description = "Export a sequence diagram to drawio (UML lifelines), mermaid (sequenceDiagram), svg, or json — inline or to a file path."
-risk_class = "local_write"
+description = "Export a sequence diagram. format: 'drawio' (mxGraph XML with UML lifelines), \\         'mermaid' (sequenceDiagram), 'svg', or 'json'. With output_path it is written to disk; \\         otherwise returned inline under data.content."
+risk_class = "read_only"
 requires_approval = false
 credential_bindings = []
